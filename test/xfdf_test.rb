@@ -22,6 +22,16 @@ class XfdfTest < Minitest::Test
     assert_match %r{<field name=\"field &quot;one&quot;\"><value>some&lt;1&gt;</value></field>}, fdf_text
   end
 
+  def test_preserves_whitespace_in_field_names_and_values
+    name = 'Field  A'
+    value = "First    line\n\n    Second line"
+    xfdf = PdfForms::XFdf.new(name => value).to_fdf
+    field = REXML::Document.new(xfdf).root.elements['fields/field']
+
+    assert_equal name, field.attributes['name']
+    assert_equal value, field.elements['value'].text
+  end
+
   def test_multival
     fdf = PdfForms::XFdf.new :field1 => %w(one two)
     assert fdf_text = fdf.to_fdf
