@@ -1,3 +1,12 @@
+== 1.5.3 2026-12-29
+
+* Security fix: escape all kinds of line breaks in FDF values, and escape field
+  names in FDF and FdfHex output. Before, a crafted value or field name could
+  change the values of other fields. (reported by F1Security Team HLML)
+* A CR LF in a value now results in a single line break when using FDF
+* If you have been escaping special characters in field names yourself, stop
+  doing so, they would now be escaped twice
+
 == 1.5.2 2025-02-22
 
 * Fix compatibility with Ruby 3.3 and 3.4 by handling frozen string literals
