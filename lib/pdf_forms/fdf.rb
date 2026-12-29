@@ -46,16 +46,20 @@ module PdfForms
     # pp 561 https://www.adobe.com/content/dam/acom/en/devnet/pdf/pdfs/pdf_reference_archives/PDFReference.pdf
     def field(key, value)
       field = +"<<"
-      field << "/T" + "(#{key})"
+      field << "/T" + "(#{quote(key)})"
       field << "/V" + (Array === value ? "[#{value.map{ |v|"(#{quote(v)})" }.join}]" : "(#{quote(value)})")
       field << ">>\n"
       field
     end
 
+    # Escapes a field name or value for use in an FDF string.
+    #
+    # No raw line break may end up in the output: pdftk looks for objects at the
+    # start of each line, regardless of whether that line is part of a string.
     def quote(value)
       value.to_s.
         gsub( /(\\|\(|\))/ ) { '\\' + $1 }.
-        gsub( /\n/, '\r' )
+        gsub( /\r\n?|\n/, '\r' )
     end
 
     FOOTER =<<-EOFOOTER

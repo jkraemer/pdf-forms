@@ -44,6 +44,21 @@ class PdftkWrapperTest < Minitest::Test
     FileUtils.rm 'output.pdf'
   end
 
+  def test_fill_form_value_cannot_change_other_fields
+    # a second object 2 0, setting program_name to 'changed' (both hex encoded)
+    value = "a\r2 0 obj\r[<</T<70726f6772616d5f6e616d65>/V<6368616e676564>>>]\rendobj\r."
+    @pdftk.fill_form 'test/fixtures/form.pdf', 'output.pdf', 'program_name' => 'original', 'child_name' => value
+    assert_equal 'original', @pdftk.read('output.pdf').field('program_name').value
+    FileUtils.rm 'output.pdf'
+  end
+
+  def test_fill_form_field_name_cannot_change_other_fields
+    name = 'a)/V(b)>><</T(program_name)/V(changed)>><</T(c'
+    @pdftk.fill_form 'test/fixtures/form.pdf', 'output.pdf', 'program_name' => 'original', 'child_name' => { name => 'd' }
+    assert_equal 'original', @pdftk.read('output.pdf').field('program_name').value
+    FileUtils.rm 'output.pdf'
+  end
+
   def test_fill_form_spaced_filename
     @pdftk.fill_form 'test/fixtures/form.pdf', 'out put.pdf', 'program_name' => 'SOME TEXT'
     assert File.size('out put.pdf') > 0
