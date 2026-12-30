@@ -16,7 +16,7 @@ module PdfForms
     end
 
     def quote(value)
-      REXML::Text.new(value.to_s).to_s
+      REXML::Text.new(value.to_s, true).to_s
     end
 
     def escape(value)
