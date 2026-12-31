@@ -1,3 +1,14 @@
+== 1.5.5 2026-12-31
+
+* Security fix: text inside a field's value could replace methods of
+  PdfForms::Field, after which reading the fields of any PDF failed until the
+  process was restarted (#94, #95) (reported by @p3n20wn, thanks @Soham1660 for
+  the fix)
+* Field#state_option_display, #style_default and #value_rich_text are always
+  available, and nil if pdftk does not report them
+* Readers for other attributes unknown to PdfForms::Field now only exist on the
+  fields that have them. Before, other fields could return nil for them
+
 == 1.5.4 2026-12-30
 
 * Preserve whitespace in XFDF field names and values. Before, repeated spaces,
