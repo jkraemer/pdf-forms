@@ -60,6 +60,40 @@ END
     assert_raises(NoMethodError) { other.foo }
   end
 
+  def test_unknown_field_keys_with_multiple_lines
+    f = PdfForms::Field.new "FieldType: Text\nFieldLong: one\ntwo\n"
+    assert_equal "one\ntwo", f.long
+  end
+
+  def test_fields_with_unknown_attributes_can_be_marshalled
+    f = Marshal.load(Marshal.dump(PdfForms::Field.new(UNKNOWN_FIELD)))
+    assert_equal 'Choice', f.type
+    assert_equal 'FooTown', f.foo
+  end
+
+  DISPLAY_FIELD = <<-END
+FieldType: Text
+FieldName: rich
+FieldStyleDefault: font: Helvetica
+FieldValueRichText: <p>rich</p>
+FieldStateOptionDisplay: Yes
+END
+
+  def test_attributes_not_included_in_hash
+    f = PdfForms::Field.new DISPLAY_FIELD
+    assert_equal 'font: Helvetica', f.style_default
+    assert_equal '<p>rich</p>', f.value_rich_text
+    assert_equal 'Yes', f.state_option_display
+    assert_equal PdfForms::Field::ATTRS, f.to_hash.keys
+  end
+
+  def test_attributes_not_included_in_hash_default_to_nil
+    f = PdfForms::Field.new CHOICE_FIELD
+    assert_nil f.style_default
+    assert_nil f.value_rich_text
+    assert_nil f.state_option_display
+  end
+
   VALUE_WITH_FIELD_LINE = <<-END
 FieldType: Text
 FieldName: notes

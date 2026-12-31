@@ -25,10 +25,10 @@ module PdfForms
             value.chomp!
             last_value = value
             key = key.split(/(?=[A-Z])/).map(&:downcase).join('_')
-            if ATTRS.include?(key.to_sym)
+            if ATTRS.include?(key.to_sym) || ATTRS_NOT_IN_HASH.include?(key.to_sym)
               instance_variable_set("@#{key}", value)
             else
-              # Fields that we didn't anticipate in ATTRS. They are kept on this
+              # Fields that we didn't anticipate. They are kept on this
               # instance: the lines can come from a multiline value, so they
               # must not define methods on the class.
               (@extra_attributes ||= {})[key.to_sym] = value
@@ -64,6 +64,10 @@ module PdfForms
     # Common Fields
     ATTRS = [:name, :type, :options, :flags, :justification, :value, :value_default, :name_alt, :max_length]
     ATTRS.each {|attribute| attr_reader attribute}
+
+    # Fields that pdftk reports for some fields only, not included in to_hash
+    ATTRS_NOT_IN_HASH = [:state_option_display, :style_default, :value_rich_text]
+    ATTRS_NOT_IN_HASH.each {|attribute| attr_reader attribute}
 
     private
 
