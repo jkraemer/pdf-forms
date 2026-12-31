@@ -50,6 +50,31 @@ END
     assert_equal 'BarTown', f.bar
   end
 
+  def test_unknown_field_keys_stay_on_the_instance
+    f = PdfForms::Field.new UNKNOWN_FIELD
+    assert f.respond_to?(:foo)
+    refute PdfForms::Field.method_defined?(:foo)
+
+    other = PdfForms::Field.new CHOICE_FIELD
+    refute other.respond_to?(:foo)
+    assert_raises(NoMethodError) { other.foo }
+  end
+
+  VALUE_WITH_FIELD_LINE = <<-END
+FieldType: Text
+FieldName: notes
+FieldValue: ordinary value
+FieldInitialize: marker
+END
+
+  def test_value_line_that_looks_like_a_field_does_not_break_later_fields
+    PdfForms::Field.new VALUE_WITH_FIELD_LINE
+    assert_equal 1, PdfForms::Field.instance_method(:initialize).arity
+
+    f = PdfForms::Field.new CHOICE_FIELD
+    assert_equal 'SomeChoiceField', f.name
+  end
+
   VALUE_WITH_COLON = <<-END
 FieldType: Text
 FieldName: Date
