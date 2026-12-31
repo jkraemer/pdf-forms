@@ -25,12 +25,13 @@ module PdfForms
             value.chomp!
             last_value = value
             key = key.split(/(?=[A-Z])/).map(&:downcase).join('_')
-            instance_variable_set("@#{key}", value)
-
-            # dynamically add in fields that we didn't anticipate in ATTRS
-            unless self.respond_to?(key.to_sym)
-              proc = Proc.new { instance_variable_get("@#{key}".to_sym) }
-              self.class.send(:define_method, key.to_sym, proc)
+            if ATTRS.include?(key.to_sym)
+              instance_variable_set("@#{key}", value)
+            else
+              # Fields that we didn't anticipate in ATTRS. They are kept on this
+              # instance: the lines can come from a multiline value, so they
+              # must not define methods on the class.
+              (@extra_attributes ||= {})[key.to_sym] = value
             end
           end
 
@@ -51,8 +52,23 @@ module PdfForms
       hash
     end
 
+    def method_missing(name, *args, &block)
+      return super unless args.empty? && extra_attribute?(name)
+      @extra_attributes[name]
+    end
+
+    def respond_to_missing?(name, include_private = false)
+      extra_attribute?(name) || super
+    end
+
     # Common Fields
     ATTRS = [:name, :type, :options, :flags, :justification, :value, :value_default, :name_alt, :max_length]
     ATTRS.each {|attribute| attr_reader attribute}
+
+    private
+
+    def extra_attribute?(name)
+      !@extra_attributes.nil? && @extra_attributes.key?(name)
+    end
   end
 end
