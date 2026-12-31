@@ -33,7 +33,9 @@ module PdfForms
     def read_fields
       dump_method = options[:utf8_fields] ? 'dump_data_fields_utf8' : 'dump_data_fields'
       field_output = @pdftk.call_pdftk path, dump_method
-      @fields = field_output.split(/^---\n/).map do |field_text|
+      # A field starts with a separator followed by its type. Other lines that
+      # look like a separator are part of a field's value.
+      @fields = field_output.split(/^---\n(?=FieldType: )/).map do |field_text|
         Field.new field_text if field_text =~ /FieldName:/
       end.compact
     end
